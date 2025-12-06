@@ -1,0 +1,332 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║                    WHATSUP - SISTEMA DE CHAT SEGURO                          ║
+║                  Proyecto Final de Criptografía 2024                         ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+
+═══════════════════════════════════════════════════════════════════════════════
+1. DESCRIPCIÓN DEL SISTEMA
+═══════════════════════════════════════════════════════════════════════════════
+
+WhatsUp es un sistema de mensajería instantánea que implementa:
+
+✓ Infraestructura de Clave Pública (PKI) con certificados X.509
+✓ Autenticación basada en certificados digitales
+✓ Protocolo challenge-response con firmas RSA-SHA256
+✓ Comunicación segura mediante sobres digitales
+✓ Cifrado híbrido: AES-256-CBC + RSA-2048
+✓ Firmas digitales para integridad y autenticidad
+✓ Chat multiusuario con ruteo de mensajes
+✓ Indicador de verificación de mensajes
+
+
+═══════════════════════════════════════════════════════════════════════════════
+2. REQUISITOS DEL SISTEMA
+═══════════════════════════════════════════════════════════════════════════════
+
+• Java JDK 11 o superior
+• Maven 3.6 o superior
+• OpenSSL (para generar certificados)
+• Sistema operativo: Windows, macOS o Linux
+
+
+═══════════════════════════════════════════════════════════════════════════════
+3. INSTALACIÓN DE REQUISITOS (COMPUTADORA NUEVA)
+═══════════════════════════════════════════════════════════════════════════════
+
+Si tu computadora es nueva, primero instala las herramientas necesarias:
+
+INSTALAR JAVA JDK 11+
+─────────────────────
+
+a) macOS:
+   brew install openjdk@11
+   
+   O descarga desde: https://www.oracle.com/java/technologies/downloads/
+
+b) Windows:
+   Descargar e instalar desde: https://www.oracle.com/java/technologies/downloads/
+   
+   Verificar instalación:
+   java -version
+
+c) Linux (Ubuntu/Debian):
+   sudo apt update
+   sudo apt install openjdk-11-jdk
+
+
+INSTALAR MAVEN
+──────────────
+
+a) macOS:
+   brew install maven
+
+b) Windows:
+   1. Descargar desde: https://maven.apache.org/download.cgi
+   2. Extraer el ZIP a C:\Program Files\Apache\Maven
+   3. Agregar a PATH: C:\Program Files\Apache\Maven\bin
+   
+c) Linux (Ubuntu/Debian):
+   sudo apt install maven
+
+Verificar instalación:
+   mvn -version
+
+
+INSTALAR OPENSSL
+────────────────
+
+a) macOS:
+   Ya viene instalado. Verificar con: openssl version
+
+b) Windows:
+   1. Descargar desde: https://slproweb.com/products/Win32OpenSSL.html
+   2. Instalar Win64 OpenSSL v3.x.x
+   
+   O usar Git Bash que incluye OpenSSL
+
+c) Linux (Ubuntu/Debian):
+   sudo apt install openssl
+
+Verificar instalación:
+   openssl version
+
+
+═══════════════════════════════════════════════════════════════════════════════
+4. INSTALACIÓN DEL PROYECTO
+═══════════════════════════════════════════════════════════════════════════════
+
+PASO 1: Generar Infraestructura PKI
+────────────────────────────────────
+
+a) En macOS/Linux:
+   chmod +x generar_certificados.sh
+   ./generar_certificados.sh
+
+b) En Windows:
+   Ejecutar manualmente los comandos del archivo generar_certificados.sh
+   usando Git Bash u OpenSSL for Windows
+
+   El script genera:
+   - 1 Autoridad Certificadora (CA)
+   - 1 Certificado para el servidor
+   - 3 Certificados para clientes (cliente1, cliente2, cliente3)
+
+
+PASO 2: Compilar el Proyecto
+────────────────────────────
+
+   mvn clean package
+
+   Esto descarga dependencias (Log4j2, Gson) y compila el código.
+
+
+PASO 3: Verificar Estructura de Certificados
+────────────────────────────────────────────
+
+   Asegúrate de que exista:
+   src/main/resources/certs/
+   ├── ca_cert.pem
+   ├── server_cert.pem
+   ├── server_key.pem
+   ├── cliente1_cert.pem
+   ├── cliente1_key.pem
+   ├── cliente2_cert.pem
+   ├── cliente2_key.pem
+   ├── cliente3_cert.pem
+   └── cliente3_key.pem
+
+
+═══════════════════════════════════════════════════════════════════════════════
+5. EJECUCIÓN
+═══════════════════════════════════════════════════════════════════════════════
+
+INICIAR EL SERVIDOR
+───────────────────
+
+   mvn exec:java -Dexec.mainClass="servidor.Servidor"
+
+   El servidor:
+   1. Carga su certificado y valida la cadena de confianza
+   2. Escucha en el puerto 5000
+   3. Espera conexiones de clientes
+
+
+INICIAR CLIENTES
+─────────────────
+
+   En terminales separadas, ejecutar:
+
+   Terminal 1 (Cliente 1):
+   mvn exec:java -Dexec.mainClass="cliente.Cliente"
+   → Cuando se te pida, ingresa: cliente1
+
+   Terminal 2 (Cliente 2):
+   mvn exec:java -Dexec.mainClass="cliente.Cliente"
+   → Cuando se te pida, ingresa: cliente2
+
+   Terminal 3 (Cliente 3):
+   mvn exec:java -Dexec.mainClass="cliente.Cliente"
+   → Cuando se te pida, ingresa: cliente3
+
+
+═══════════════════════════════════════════════════════════════════════════════
+6. USO DEL SISTEMA
+═══════════════════════════════════════════════════════════════════════════════
+
+COMANDOS DISPONIBLES
+────────────────────
+
+LISTAR
+  → Muestra todos los usuarios conectados al servidor, en cuanto un nuevo usuario se une al servidor los certificados de los clientes ya conectados
+  se actualizan automáticamente para permitir la comunicación entre ellos
+
+@usuario mensaje
+  → Envía un mensaje privado a otro usuario
+  → Ejemplo: @Cliente2 Hola, ¿cómo estás?
+
+SALIR
+  → Cierra la sesión y desconecta del servidor
+
+
+FLUJO DE USO TÍPICO
+────────────────────
+
+1. El cliente se conecta al servidor
+2. Se intercambian certificados X.509
+3. El servidor valida el certificado del cliente contra la CA
+4. El servidor envía un reto (nonce) de 256 bits
+5. El cliente firma el reto con su clave privada
+6. El servidor verifica la firma → AUTENTICACIÓN EXITOSA
+7. El cliente puede enviar mensajes a otros usuarios
+8. Cada mensaje viaja en un sobre digital que incluye:
+   • Mensaje cifrado con AES-256-CBC (clave aleatoria por mensaje)
+   • Clave AES cifrada con RSA-2048 (clave pública del destinatario)
+   • Firma digital RSA-SHA256 del mensaje original
+9. El destinatario descifra y verifica la firma
+10. Se muestra ✓ si la firma es válida
+
+
+EJEMPLO DE CONVERSACIÓN
+────────────────────────
+
+[Cliente1]
+> LISTAR
+✓ [SERVIDOR]: Usuarios conectados:
+- Cliente1
+- Cliente2
+- Cliente3
+
+> @Cliente2 Hola, ¿qué tal?
+✓ Mensaje enviado a Cliente2
+
+[Cliente2 recibe]
+✓ [Cliente1]: Hola, ¿qué tal?
+
+[Cliente2 responde]
+> @Cliente1 Todo bien, gracias
+✓ Mensaje enviado a Cliente1
+
+
+═══════════════════════════════════════════════════════════════════════════════
+7. ARQUITECTURA TÉCNICA
+═══════════════════════════════════════════════════════════════════════════════
+
+COMPONENTES PRINCIPALES
+───────────────────────
+
+1. util/CertificateUtils.java
+   → Carga y validación de certificados X.509 en formato PEM
+   → Verificación de cadena de confianza (certificado → CA)
+
+2. util/CryptoUtil.java
+   → Generación de pares RSA-2048
+   → Cifrado/descifrado RSA y AES-256-CBC
+   → Firmas digitales RSA-SHA256
+   → Generación de nonces criptográficamente seguros
+
+3. util/SobreDigital.java
+   → Creación de sobres digitales completos
+   → Cifrado híbrido (AES-256 + RSA)
+   → Firma digital del mensaje original
+   → Serialización/deserialización JSON
+
+4. servidor/Servidor.java
+   → Carga PKI del servidor
+   → Acepta conexiones de clientes
+   → Gestiona clientes autenticados
+
+5. servidor/ClienteHandler.java
+   → Valida certificado del cliente
+   → Implementa protocolo challenge-response
+   → Rutea mensajes entre clientes
+   → Procesa comandos (LISTAR, SALIR)
+
+6. cliente/Cliente.java
+   → Carga certificado y clave privada del cliente
+   → Completa autenticación challenge-response
+   → Envía/recibe sobres digitales
+   → Interfaz de usuario por consola
+
+
+FLUJO DEL PROTOCOLO DE AUTENTICACIÓN
+─────────────────────────────────────
+
+1. Cliente → Servidor: Conexión TCP
+2. Servidor → Cliente: Certificado del servidor (X.509)
+3. Cliente valida certificado del servidor contra CA
+4. Cliente → Servidor: Certificado del cliente (X.509)
+5. Servidor valida certificado del cliente contra CA
+6. Servidor → Cliente: Nonce de 256 bits
+7. Cliente calcula: firma = RSA_sign(SHA256(nonce), clave_privada)
+8. Cliente → Servidor: Nonce original + Firma
+9. Servidor verifica:
+   • Nonce coincide
+   • No ha expirado (timeout 30s)
+   • Firma es válida con clave pública del cliente
+10. Si todo es válido → AUTH_OK + ID_SESIÓN
+
+
+ESTRUCTURA DEL SOBRE DIGITAL
+─────────────────────────────
+
+{
+  "header": {
+    "from": "Cliente1",
+    "to": "Cliente2",
+    "timestamp": 1700512345,
+    "symAlgorithm": "AES-256-CBC",
+    "asymAlgorithm": "RSA-2048"
+  },
+  "iv": "base64(IV aleatorio para AES)",
+  "encryptedKey": "base64(K_sesion cifrada con RSA del destinatario)",
+  "encryptedMessage": "base64(mensaje cifrado con AES)",
+  "signature": "base64(firma RSA-SHA256 del mensaje original)"
+}
+
+Proceso de creación:
+1. Generar K_sesion aleatoria (AES-256)
+2. Generar IV aleatorio (128 bits)
+3. Cifrar mensaje: C = AES-256-CBC(M, K_sesion, IV)
+4. Cifrar clave: K_cifrada = RSA(K_sesion, clave_publica_destinatario)
+5. Firmar mensaje: Firma = RSA_sign(SHA256(M), clave_privada_remitente)
+6. Ensamblar sobre JSON con todos los componentes
+
+Proceso de apertura:
+1. K_sesion = RSA_decrypt(K_cifrada, clave_privada_destinatario)
+2. M = AES-256-CBC_decrypt(C, K_sesion, IV)
+3. Verificar: RSA_verify(Firma, SHA256(M), clave_publica_remitente)
+4. Si firma válida → mostrar mensaje con ✓
+
+
+ALGORITMOS CRIPTOGRÁFICOS UTILIZADOS
+─────────────────────────────────────
+
+• RSA-2048: Cifrado asimétrico y firmas digitales
+• AES-256-CBC: Cifrado simétrico de mensajes
+• SHA-256: Función hash para firmas
+• CSPRNG: Generación de nonces, claves e IVs
+
+
